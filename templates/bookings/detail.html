@@ -5,10 +5,10 @@
 <div class="card">
     <div class="card-body">
         <h1>Бронирование №{{ booking.id }}</h1>
-        <p>Пользователь: {{ booking.user.name }}</p>
-        <p>Оборудование: <a href="{% url 'equipment:detail' booking.equipment.id %}">{{ booking.equipment.name }}</a></p>
-        <p>Период: {{ booking.period }}</p>
-        <p>Стоимость: {{ booking.cost|floatformat:"2u" }} руб.</p>
+        <p>Пользователь: {{ booking.user_name }}</p>
+        <p>Оборудование: <a href="{% url 'equipment:detail' booking.equipment_id %}">{{ booking.equipment_name }}</a></p>
+        <p>Период: {{ period }}</p>
+        <p>Стоимость: {{ cost|floatformat:"2u" }} руб.</p>
         <p>Статус: {% include "bookings/includes/status.html" with booking=booking only %}</p>
     </div>
 </div>

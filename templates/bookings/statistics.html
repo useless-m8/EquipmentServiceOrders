@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Статистика бронирований</h1>
+<p>Всего бронирований: {{ booking_totals.total }}. Подтверждено: {{ booking_totals.active }}. Отменено: {{ booking_totals.cancelled }}.</p>
+<p>Оборудования: {{ equipment_totals.total }}. Исправно: {{ equipment_totals.working }}.</p>
+<p>В таблицах учитываются все подтвержденные бронирования, включая прошедшие.</p>
+<h2 class="h4">По оборудованию</h2>
+<table class="table"><thead><tr><th>Оборудование</th><th>Бронирований</th></tr></thead><tbody>
+{% for row in equipment_statistics %}<tr><td><a href="{% url 'equipment:detail' row.id %}">{{ row.name }}</a></td><td>{{ row.bookings_count }}</td></tr>{% empty %}<tr><td colspan="2">Оборудование пока не добавлено.</td></tr>{% endfor %}
+</tbody></table>
+<h2 class="h4">По пользователям</h2>
+<table class="table"><thead><tr><th>Пользователь</th><th>Бронирований</th></tr></thead><tbody>
+{% for row in user_statistics %}<tr><td>{{ row.name }}</td><td>{{ row.bookings_count }}</td></tr>{% empty %}<tr><td colspan="2">Пользователей пока нет.</td></tr>{% endfor %}
+</tbody></table>
+<h2 class="h4">Популярное оборудование</h2>
+<form method="get" class="d-flex gap-2 mb-3 align-items-center">
+    <label for="minimum">Бронирований больше</label><input class="form-control w-auto" id="minimum" name="minimum" type="number" min="0" max="2147483647" value="{{ minimum }}"><button class="btn btn-primary">Показать</button>
+</form>
+{% if error %}<p class="text-danger" role="alert">{{ error }}</p>{% endif %}
+<ul>{% for row in popular_equipment %}<li>{{ row.name }}: {{ row.bookings_count }}</li>{% empty %}<li>Оборудования с таким числом броней нет.</li>{% endfor %}</ul>
+<h2 class="h4">Пользователи сервиса</h2>
+<ul>{% for user in users %}<li>{{ user.name }} · {{ user.email }} · {% if user.is_active %}Активен{% else %}Неактивен{% endif %}</li>{% empty %}<li>Пользователей пока нет.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Свободное оборудование</h1>
+<p>Выберите дату целиком или задайте точный период. При заполненной дате поиск выполняется за весь день по московскому времени.</p>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3"><label class="form-label" for="date">Дата</label><input class="form-control" id="date" name="date" type="date" value="{{ selected_date }}"></div>
+    <div class="col-md-3"><label class="form-label" for="start">Начало периода</label><input class="form-control" id="start" name="start" type="datetime-local" value="{{ start_value }}"></div>
+    <div class="col-md-3"><label class="form-label" for="end">Конец периода</label><input class="form-control" id="end" name="end" type="datetime-local" value="{{ end_value }}"></div>
+    <div class="col-md-3 align-self-end"><button class="btn btn-primary">Проверить</button></div>
+</form>
+{% if error %}<p class="text-danger" role="alert">{{ error }}</p>{% endif %}
+{% if equipment is not None %}
+<h2 class="h4">Найдено: {{ equipment|length }}</h2>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+    {% for item in equipment %}
+        {% include "equipment/includes/card.html" with item=item only %}
+    {% empty %}<p>На выбранное время свободного оборудования нет.</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

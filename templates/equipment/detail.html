@@ -22,8 +22,10 @@
             </div>
         </form>
         {% if error %}<p class="text-danger">{{ error }}</p>{% endif %}
+        {% if not error %}
         <p>{{ period }}: <strong>{% if available %}Доступно{% else %}Занято или неисправно{% endif %}</strong></p>
         <p>Стоимость: {{ cost|floatformat:"2u" }} руб.</p>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

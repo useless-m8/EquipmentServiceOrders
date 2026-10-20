@@ -1,36 +1,12 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
 
-from django.conf import settings
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
 from core.models import Period
-from core.services import (
-    filter_available,
-    find_by_id,
-    is_available,
-    sort_equipment,
-)
-from core.storage import load_project_data
-
-
-def equipment_list(request: HttpRequest) -> HttpResponse:
-    try:
-        _, equipment, bookings = load_project_data(
-            getattr(settings, "SERVICE_DATA_FILE", None)
-        )
-    except (OSError, ValueError):
-        return HttpResponse(
-            "Не удалось прочитать список оборудования.", status=500
-        )
-    return render(request, "equipment/list.html", {
-        "title": "Оборудование",
-        "equipment": sort_equipment(equipment),
-        "available_count": len(filter_available(
-            equipment, default_period(), bookings
-        )),
-    })
+from db.database import fetch_all, fetch_one
 
 
 def default_period() -> Period:
@@ -38,20 +14,39 @@ def default_period() -> Period:
     return Period(now, now + timedelta(hours=1))
 
 
+def available_equipment(period: Period):
+    return fetch_all("available_equipment", (
+        period.end.isoformat(timespec="microseconds"),
+        period.start.isoformat(timespec="microseconds"),
+    ))
+
+
+def equipment_list(request: HttpRequest) -> HttpResponse:
+    query = request.GET.get("q", "").strip()
+    max_rate = request.GET.get("max_rate", "").strip()
+    error = ""
+    equipment = fetch_all("equipment_list")
+    if query or max_rate:
+        try:
+            rate = Decimal(max_rate) if max_rate else Decimal("1e100")
+            if not rate.is_finite() or rate < 0:
+                raise ValueError
+        except (ValueError, ArithmeticError):
+            error = "Укажите неотрицательный конечный тариф."
+        else:
+            equipment = fetch_all("equipment_search", (query, float(rate)))
+    return render(request, "equipment/list.html", {
+        "title": "Оборудование", "equipment": equipment,
+        "available_count": len(available_equipment(default_period())),
+        "query": query, "max_rate": max_rate, "error": error,
+    })
+
+
 def equipment_detail(
     request: HttpRequest, equipment_id: int,
 ) -> HttpResponse:
-    try:
-        _, equipment, bookings = load_project_data(
-            getattr(settings, "SERVICE_DATA_FILE", None)
-        )
-    except (OSError, ValueError):
-        return HttpResponse(
-            "Не удалось прочитать список оборудования.", status=500
-        )
-    try:
-        item = find_by_id(equipment, equipment_id)
-    except ValueError:
+    item = fetch_one("equipment_detail", (equipment_id,))
+    if item is None:
         raise Http404("Оборудование не найдено.")
     period = default_period()
     error = ""
@@ -61,19 +56,42 @@ def equipment_detail(
         try:
             if not start_value or not end_value:
                 raise ValueError("Заполните начало и конец периода.")
-            period = Period(
-                datetime.fromisoformat(start_value),
-                datetime.fromisoformat(end_value),
-            )
+            period = Period(datetime.fromisoformat(start_value),
+                            datetime.fromisoformat(end_value))
         except ValueError as exc:
             error = str(exc)
     return render(request, "equipment/detail.html", {
-        "title": item.name,
-        "item": item,
-        "period": period,
-        "available": is_available(item, period, bookings),
-        "cost": item.calculate_cost(period),
-        "error": error,
-        "start_value": start_value,
-        "end_value": end_value,
+        "title": item["name"], "item": item, "period": period,
+        "available": any(row["id"] == equipment_id
+                         for row in available_equipment(period)),
+        "cost": period.billable_hours * Decimal(item["hourly_rate"]),
+        "error": error, "start_value": start_value, "end_value": end_value,
+    })
+
+
+def equipment_available(request: HttpRequest) -> HttpResponse:
+    selected_date = request.GET.get("date", "")
+    start = request.GET.get("start", "")
+    end = request.GET.get("end", "")
+    items = None
+    error = ""
+    if selected_date or start or end:
+        try:
+            if selected_date:
+                beginning = datetime.combine(
+                    date.fromisoformat(selected_date), time.min
+                )
+                period = Period(beginning, beginning + timedelta(days=1))
+            else:
+                if not start or not end:
+                    raise ValueError("Заполните начало и конец периода.")
+                period = Period(datetime.fromisoformat(start),
+                                datetime.fromisoformat(end))
+            items = available_equipment(period)
+        except (ValueError, OverflowError) as exc:
+            error = str(exc)
+    return render(request, "equipment/available.html", {
+        "title": "Свободное оборудование", "equipment": items,
+        "selected_date": selected_date, "start_value": start,
+        "end_value": end, "error": error,
     })

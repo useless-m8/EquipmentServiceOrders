@@ -2,10 +2,12 @@
 
 {% block content %}
 <h1 class="mb-3">Бронирования</h1>
+<p><a href="{% url 'bookings:list' %}">Все</a> · <a href="{% url 'bookings:list' %}?status=active">Подтвержденные</a></p>
+{% if active_only %}<p>Показаны только подтвержденные бронирования.</p>{% endif %}
 <ul class="list-group">
     {% for booking in bookings %}
     <li class="list-group-item d-flex justify-content-between">
-        <a href="{% url 'bookings:detail' booking.id %}">#{{ booking.id }} · {{ booking.equipment.name }} · {{ booking.period }}</a>
+        <a href="{% url 'bookings:detail' booking.id %}">#{{ booking.id }} · {{ booking.equipment_name }} · {{ booking.start }} — {{ booking.end }}</a>
         {% include "bookings/includes/status.html" with booking=booking only %}
     </li>
     {% empty %}

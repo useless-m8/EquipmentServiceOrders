@@ -51,7 +51,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 DATABASE_ENGINE = os.getenv(
-    "DATABASE_ENGINE", "django.db.backends.postgresql"
+    "DATABASE_ENGINE", "django.db.backends.sqlite3"
 )
 if DATABASE_ENGINE == "django.db.backends.sqlite3":
     DATABASES = {
@@ -79,3 +79,5 @@ USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+SERVICE_DATABASE_FILE = BASE_DIR / "data" / "equipment.sqlite3"

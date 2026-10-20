@@ -3,6 +3,12 @@
 {% block content %}
 <h1 class="mb-3">Оборудование</h1>
 <p>Доступно на ближайший час: {{ available_count }}</p>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-6"><label class="form-label" for="q">Название</label><input class="form-control" id="q" name="q" value="{{ query }}"></div>
+    <div class="col-md-4"><label class="form-label" for="max_rate">Тариф до, руб./час</label><input class="form-control" id="max_rate" name="max_rate" type="number" min="0" step="0.01" value="{{ max_rate }}"></div>
+    <div class="col-md-2 align-self-end"><button class="btn btn-primary">Найти</button></div>
+</form>
+{% if error %}<p class="text-danger" role="alert">{{ error }}</p>{% endif %}
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
     {% for item in equipment %}
     {% include "equipment/includes/card.html" with item=item only %}
