@@ -159,3 +159,14 @@ $env:DATABASE_ENGINE = "django.db.backends.sqlite3"
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m flake8 .
 ```
+
+## ПР6: шаблоны Django
+
+Общий `templates/base.html` содержит блоки title и content. Дочерние
+шаблоны используют extends; навигация, карточка оборудования и статус
+брони вынесены в includes. Контекст передаётся через render(), списки
+используют for/empty, статусы — if, значения — floatformat и default.
+Маршруты имеют пространства имён homepage, equipment и bookings,
+ссылки строятся тегом url. Собственные CSS, SVG и JavaScript подключены
+тегом static. Проверка периода работает на сервере и дополнена
+подсказкой браузера. Отсутствующие объекты вызывают Http404.

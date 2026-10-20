@@ -12,21 +12,11 @@
     <link href="{% static 'homepage/style.css' %}" rel="stylesheet">
 </head>
 <body>
-    <nav class="site-nav">
-        <div class="container nav-inner">
-            <a class="brand" href="{% url 'index' %}">
-                <span class="brand-mark">Э</span><span>Технопрокат</span>
-            </a>
-            <div class="nav-links">
-                <a class="nav-link" href="{% url 'index' %}">Главная</a>
-                <a class="nav-link" href="{% url 'equipment_list' %}">Оборудование</a>
-                <a class="nav-link" href="{% url 'booking_list' %}">Бронирования</a>
-            </div>
-        </div>
-    </nav>
+    {% include "includes/navigation.html" %}
     <main class="container main-content">{% block content %}{% endblock %}</main>
     <footer class="site-footer">
         <div class="container">Сервис бронирования оборудования</div>
     </footer>
+    <script src="{% static 'homepage/main.js' %}" defer></script>
 </body>
 </html>

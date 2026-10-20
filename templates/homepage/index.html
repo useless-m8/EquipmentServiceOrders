@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load static %}
+
 {% block content %}
 <section class="hero">
 <div class="hero-copy">
@@ -7,10 +9,10 @@
 <h1>Нужное оборудование<br>в нужное время</h1>
 <p>Выбирайте технику, проверяйте свободные даты и планируйте работу без лишних хлопот.</p>
 <div class="hero-actions">
-<a class="button button-primary" href="{% url 'equipment_list' %}">Выбрать оборудование <span>→</span></a>
-<a class="button button-light" href="{% url 'booking_list' %}">Мои бронирования</a>
+<a class="button button-primary" href="{% url 'equipment:list' %}">Выбрать оборудование <span>→</span></a>
+<a class="button button-light" href="{% url 'bookings:list' %}">Мои бронирования</a>
 </div>
-<div class="hero-note"><span class="note-icon">✓</span>Доступность можно проверить до бронирования</div>
+<div class="hero-note"><img src="{% static 'homepage/check.svg' %}" width="24" height="24" alt="">Доступность можно проверить до бронирования</div>
 </div>
 <div class="hero-art" aria-hidden="true">
 <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>

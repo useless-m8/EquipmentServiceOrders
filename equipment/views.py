@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 from django.utils import timezone
 
@@ -52,7 +52,7 @@ def equipment_detail(
     try:
         item = find_by_id(equipment, equipment_id)
     except ValueError:
-        return HttpResponse("Оборудование не найдено.", status=404)
+        raise Http404("Оборудование не найдено.")
     period = default_period()
     error = ""
     start_value = request.GET.get("start", "")

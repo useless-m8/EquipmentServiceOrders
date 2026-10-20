@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<a href="{% url 'equipment_list' %}" class="btn btn-link px-0">← Оборудование</a>
+<a href="{% url 'equipment:list' %}" class="btn btn-link px-0">← Оборудование</a>
 <div class="card">
     <div class="card-body">
         <h1>{{ item.name }}</h1>

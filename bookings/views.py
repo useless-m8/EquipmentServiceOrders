@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import render
 
 from core.services import find_by_id
@@ -31,7 +31,7 @@ def booking_detail(
     try:
         booking = find_by_id(bookings, booking_id)
     except ValueError:
-        return HttpResponse("Бронирование не найдено.", status=404)
+        raise Http404("Бронирование не найдено.")
     return render(request, "bookings/detail.html", {
         "title": f"Бронирование №{booking.id}",
         "booking": booking,

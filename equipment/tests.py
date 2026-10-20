@@ -30,7 +30,7 @@ class EquipmentPagesTests(SimpleTestCase):
         )
 
     def test_main_pages(self) -> None:
-        for name in ("index", "equipment_list", "booking_list"):
+        for name in ("homepage:index", "equipment:list", "bookings:list"):
             with self.subTest(name=name):
                 response = self.client.get(reverse(name))
                 self.assertEqual(response.status_code, 200)
@@ -38,18 +38,18 @@ class EquipmentPagesTests(SimpleTestCase):
 
     def test_detail_pages_show_related_objects(self) -> None:
         response = self.client.get(
-            reverse("equipment_detail", args=[self.equipment.id])
+            reverse("equipment:detail", args=[self.equipment.id])
         )
         self.assertContains(response, "Проектор")
         response = self.client.get(
-            reverse("booking_detail", args=[self.booking.id])
+            reverse("bookings:detail", args=[self.booking.id])
         )
         self.assertContains(response, "Иван")
         self.assertContains(response, "Проектор")
         self.assertContains(response, "750.00")
 
     def test_equipment_availability_query(self) -> None:
-        url = reverse("equipment_detail", args=[self.equipment.id])
+        url = reverse("equipment:detail", args=[self.equipment.id])
         response = self.client.get(url, {
             "start": "2026-10-15T12:00",
             "end": "2026-10-15T13:00",
@@ -63,10 +63,10 @@ class EquipmentPagesTests(SimpleTestCase):
 
     def test_missing_objects_return_404(self) -> None:
         self.assertEqual(self.client.get(
-            reverse("equipment_detail", args=[999])
+            reverse("equipment:detail", args=[999])
         ).status_code, 404)
         self.assertEqual(self.client.get(
-            reverse("booking_detail", args=[999])
+            reverse("bookings:detail", args=[999])
         ).status_code, 404)
 
     @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
@@ -78,7 +78,7 @@ class EquipmentPagesTests(SimpleTestCase):
         )
 
     def test_invalid_period_shows_error(self) -> None:
-        url = reverse("equipment_detail", args=[self.equipment.id])
+        url = reverse("equipment:detail", args=[self.equipment.id])
         response = self.client.get(url, {
             "start": "2026-10-15T14:00",
             "end": "2026-10-15T12:00",
