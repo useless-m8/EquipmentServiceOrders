@@ -2,7 +2,7 @@
 
 Сервис бронирования оборудования для студентов и сотрудников. Консольная
 версия создаёт и отменяет брони; сайт показывает каталог, историю, доступность,
-стоимость и статистику. Создание брони через сайт — следующий этап.
+стоимость и статистику. В ПР9 сайт переведён на Django ORM.
 
 ## Запуск в PowerShell
 
@@ -12,6 +12,8 @@
 py -3 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m db.import_json
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py import_legacy
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
@@ -153,3 +155,22 @@ HAVING, неверный ввод, SQL-инъекции, экранирован�
 
 Учебные задания в аккаунте Яндекс Практикума и личные сведения для отчётов
 требуют заполнения студентом; их выполнение автоматически не подтверждалось.
+
+## ПР9 — Django ORM
+
+Рабочая база сайта теперь db.sqlite3. Equipment, ServiceUser и Booking
+используют DecimalField, DateTimeField, ForeignKey(PROTECT), related_name,
+ограничения тарифа и периода. ServiceUser — участник бронирования,
+а django.contrib.auth.User — учётная запись доступа к админке.
+
+Команда manage.py import_legacy переносит отдельную SQLite-базу ПР7
+транзакционно, сохраняя ID и связанные объекты. Повторный запуск пропускает
+существующие ID. JSON, исходная база, SQL-запросы и консоль остаются архивом
+предыдущего этапа и не являются рабочим хранилищем сайта.
+
+Представления используют ORM, select_related, Q, Exists, aggregate, annotate,
+values и Paginator. Сортировка выбирается из разрешённого списка, ссылки
+пагинации сохраняют параметры. Поиск на SQLite учитывает регистр кириллицы.
+
+Проверки веб-слоя: manage.py test equipment bookings. Проверки консоли
+и SQL ПР7: python -m pytest.

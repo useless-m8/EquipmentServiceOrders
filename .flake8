@@ -1,2 +1,4 @@
 [flake8]
 exclude = .git,.venv,venv,__pycache__,.pytest_cache,.tmp
+
+per-file-ignores = */migrations/*.py:E501

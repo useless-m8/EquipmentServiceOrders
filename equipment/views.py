@@ -1,12 +1,14 @@
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
 from core.models import Period
-from db.database import fetch_all, fetch_one
+from equipment.models import Equipment
+from equipment.queries import available_equipment as orm_available
+from core.web import paginate
 
 
 def default_period() -> Period:
@@ -15,39 +17,60 @@ def default_period() -> Period:
 
 
 def available_equipment(period: Period):
-    return fetch_all("available_equipment", (
-        period.end.isoformat(timespec="microseconds"),
-        period.start.isoformat(timespec="microseconds"),
-    ))
+    return orm_available(
+        timezone.make_aware(period.start), timezone.make_aware(period.end)
+    )
 
 
 def equipment_list(request: HttpRequest) -> HttpResponse:
     query = request.GET.get("q", "").strip()
     max_rate = request.GET.get("max_rate", "").strip()
     error = ""
-    equipment = fetch_all("equipment_list")
+    equipment = Equipment.objects.all()
     if query or max_rate:
         try:
-            rate = Decimal(max_rate) if max_rate else Decimal("1e100")
-            if not rate.is_finite() or rate < 0:
+            rate = Decimal(max_rate) if max_rate else Decimal("99999999.99")
+            if (
+                not rate.is_finite()
+                or rate < 0
+                or rate > Decimal("99999999.99")
+            ):
                 raise ValueError
         except (ValueError, ArithmeticError):
             error = "Укажите неотрицательный конечный тариф."
         else:
-            equipment = fetch_all("equipment_search", (query, float(rate)))
-    return render(request, "equipment/list.html", {
-        "title": "Оборудование", "equipment": equipment,
-        "available_count": len(available_equipment(default_period())),
-        "query": query, "max_rate": max_rate, "error": error,
-    })
+            equipment = equipment.filter(
+                name__icontains=query, hourly_rate__lte=rate
+            )
+    ordering = {"name": "name", "rate": "hourly_rate", "-rate": "-hourly_rate"}
+    sort = request.GET.get("sort", "name")
+    equipment = equipment.order_by(ordering.get(sort, "name"), "pk")
+    context = paginate(request, equipment)
+    return render(
+        request,
+        "equipment/list.html",
+        {
+            **context,
+            "title": "Оборудование",
+            "equipment": context["page_obj"],
+            "available_count": len(available_equipment(default_period())),
+            "query": query,
+            "max_rate": max_rate,
+            "error": error,
+        },
+    )
 
 
 def equipment_detail(
-    request: HttpRequest, equipment_id: int,
+    request: HttpRequest,
+    equipment_id=None,
+    slug=None,
 ) -> HttpResponse:
-    item = fetch_one("equipment_detail", (equipment_id,))
-    if item is None:
-        raise Http404("Оборудование не найдено.")
+    item = get_object_or_404(
+        Equipment,
+        **({"slug": slug} if slug is not None else {"pk": equipment_id}),
+    )
+    equipment_id = item.pk
     period = default_period()
     error = ""
     start_value = request.GET.get("start", "")
@@ -56,17 +79,27 @@ def equipment_detail(
         try:
             if not start_value or not end_value:
                 raise ValueError("Заполните начало и конец периода.")
-            period = Period(datetime.fromisoformat(start_value),
-                            datetime.fromisoformat(end_value))
+            period = Period(
+                local_datetime(start_value), local_datetime(end_value)
+            )
         except ValueError as exc:
             error = str(exc)
-    return render(request, "equipment/detail.html", {
-        "title": item["name"], "item": item, "period": period,
-        "available": any(row["id"] == equipment_id
-                         for row in available_equipment(period)),
-        "cost": period.billable_hours * Decimal(item["hourly_rate"]),
-        "error": error, "start_value": start_value, "end_value": end_value,
-    })
+    return render(
+        request,
+        "equipment/detail.html",
+        {
+            "title": item.name,
+            "item": item,
+            "period": period,
+            "available": any(
+                row.pk == equipment_id for row in available_equipment(period)
+            ),
+            "cost": period.billable_hours * Decimal(item.hourly_rate),
+            "error": error,
+            "start_value": start_value,
+            "end_value": end_value,
+        },
+    )
 
 
 def equipment_available(request: HttpRequest) -> HttpResponse:
@@ -85,13 +118,26 @@ def equipment_available(request: HttpRequest) -> HttpResponse:
             else:
                 if not start or not end:
                     raise ValueError("Заполните начало и конец периода.")
-                period = Period(datetime.fromisoformat(start),
-                                datetime.fromisoformat(end))
+                period = Period(local_datetime(start), local_datetime(end))
             items = available_equipment(period)
         except (ValueError, OverflowError) as exc:
             error = str(exc)
-    return render(request, "equipment/available.html", {
-        "title": "Свободное оборудование", "equipment": items,
-        "selected_date": selected_date, "start_value": start,
-        "end_value": end, "error": error,
-    })
+    return render(
+        request,
+        "equipment/available.html",
+        {
+            "title": "Свободное оборудование",
+            "equipment": items,
+            "selected_date": selected_date,
+            "start_value": start,
+            "end_value": end,
+            "error": error,
+        },
+    )
+
+
+def local_datetime(value):
+    parsed = datetime.fromisoformat(value)
+    if timezone.is_aware(parsed):
+        parsed = timezone.localtime(parsed).replace(tzinfo=None)
+    return parsed
