@@ -56,9 +56,10 @@ def equipment_list(request: HttpRequest) -> HttpResponse:
             **context,
             "title": "Оборудование",
             "equipment": context["page_obj"],
-            "available_count": len(available_equipment(default_period())),
+            "available_count": available_equipment(default_period()).count(),
             "query": query,
             "max_rate": max_rate,
+            "sort": sort,
             "error": error,
         },
     )

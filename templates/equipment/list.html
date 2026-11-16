@@ -6,6 +6,7 @@
 <form method="get" class="row g-3 mb-4">
     <div class="col-md-6"><label class="form-label" for="q">Название</label><input class="form-control" id="q" name="q" value="{{ query }}"></div>
     <div class="col-md-4"><label class="form-label" for="max_rate">Тариф до, руб./час</label><input class="form-control" id="max_rate" name="max_rate" type="number" min="0" step="0.01" value="{{ max_rate }}"></div>
+    <div class="col-md-4"><label class="form-label" for="sort">Сортировка</label><select class="form-select" id="sort" name="sort"><option value="name"{% if sort == 'name' %} selected{% endif %}>По названию</option><option value="rate"{% if sort == 'rate' %} selected{% endif %}>Сначала дешевле</option><option value="-rate"{% if sort == '-rate' %} selected{% endif %}>Сначала дороже</option></select></div>
     <div class="col-md-2 align-self-end"><button class="btn btn-primary">Найти</button></div>
 </form>
 {% if error %}<p class="text-danger" role="alert">{{ error }}</p>{% endif %}
