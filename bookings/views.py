@@ -13,10 +13,13 @@ from equipment.queries import (
 
 
 def booking_list(request):
-    bookings = Booking.objects.select_related("user", "equipment")
+    bookings = Booking.objects.with_related()
     error = ""
-    if request.GET.get("status") == "active":
-        bookings = bookings.exclude(is_cancelled=True)
+    status = request.GET.get("status", "")
+    if status in Booking.Status.values:
+        bookings = bookings.filter(status=status)
+    elif status:
+        error = "Некорректный статус."
     for key in ("equipment", "user"):
         value = request.GET.get(key, "")
         if value:
@@ -66,7 +69,7 @@ def booking_list(request):
 
 def booking_detail(request, booking_id):
     booking = get_object_or_404(
-        Booking.objects.select_related("user", "equipment"),
+        Booking.objects.with_related(),
         pk=booking_id,
     )
     return render(
@@ -100,8 +103,9 @@ def statistics(request):
             "minimum": minimum,
             "booking_totals": Booking.objects.aggregate(
                 total=Count("pk"),
-                active=Count("pk", filter=Q(is_cancelled=False)),
-                cancelled=Count("pk", filter=Q(is_cancelled=True)),
+                active=Count("pk", filter=Q(status="active")),
+                cancelled=Count("pk", filter=Q(status="cancelled")),
+                completed=Count("pk", filter=Q(status="completed")),
             ),
             "equipment_totals": equipment_totals(),
             "equipment_statistics": equipment_statistics(),

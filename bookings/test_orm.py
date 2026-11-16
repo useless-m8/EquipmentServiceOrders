@@ -51,7 +51,9 @@ class ORMTests(TestCase):
     def test_filters_sort_and_pagination_preserve_parameters(self):
         Equipment.objects.bulk_create(
             [
-                Equipment(name=f"Камера {i:02}", hourly_rate=i)
+                Equipment(
+                    name=f"Камера {i:02}", hourly_rate=i, slug=f"camera-{i}"
+                )
                 for i in range(12)
             ]
         )
@@ -81,7 +83,7 @@ class ORMTests(TestCase):
                 for i in range(1, 5)
             ]
         )
-        with self.assertNumQueries(2):
+        with self.assertNumQueries(3):
             self.client.get("/bookings/")
 
     def test_invalid_query_and_missing_object(self):

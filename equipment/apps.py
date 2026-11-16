@@ -8,4 +8,5 @@ class EquipmentConfig(AppConfig):
 
     def ready(self):
         from equipment.lookups import register
+
         register()

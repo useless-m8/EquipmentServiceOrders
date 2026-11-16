@@ -2,8 +2,8 @@
 
 {% block content %}
 <h1>Статистика бронирований</h1>
-<p>Всего бронирований: {{ booking_totals.total }}. Подтверждено: {{ booking_totals.active }}. Отменено: {{ booking_totals.cancelled }}.</p>
-<p>Оборудования: {{ equipment_totals.total }}. Исправно: {{ equipment_totals.working }}.</p>
+<p>Всего бронирований: {{ booking_totals.total }}. Подтверждено: {{ booking_totals.active }}. Отменено: {{ booking_totals.cancelled }}. Завершено: {{ booking_totals.completed }}.</p>
+<p>Средний тариф: {{ equipment_totals.average_rate|default_if_none:"0"|floatformat:"2u" }} руб./час. Оборудования: {{ equipment_totals.total }}. Исправно: {{ equipment_totals.working }}.</p>
 <p>В таблицах учитываются все подтвержденные бронирования, включая прошедшие.</p>
 <h2 class="h4">По оборудованию</h2>
 <table class="table"><thead><tr><th>Оборудование</th><th>Бронирований</th></tr></thead><tbody>

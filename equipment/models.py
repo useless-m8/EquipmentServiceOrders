@@ -3,9 +3,22 @@ from decimal import Decimal
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.urls import reverse
+from django.utils.text import slugify
+from unidecode import unidecode
 
 
 class Equipment(models.Model):
+    slug = models.SlugField("Адрес", max_length=220, unique=True, blank=True)
+    is_premium = models.GeneratedField(
+        expression=models.Case(
+            models.When(hourly_rate__gte=300, then=models.Value(True)),
+            default=models.Value(False),
+            output_field=models.BooleanField(),
+        ),
+        output_field=models.BooleanField(),
+        db_persist=True,
+        verbose_name="Тариф от 300 рублей",
+    )
     name = models.CharField("Название", max_length=200)
     hourly_rate = models.DecimalField(
         "Тариф за час",
@@ -30,4 +43,21 @@ class Equipment(models.Model):
         return self.name
 
     def get_absolute_url(self):
-        return reverse("equipment:detail", args=[self.pk])
+        return reverse("equipment:slug_detail", args=[self.slug])
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            base = slugify(unidecode(self.name))[:180] or "equipment"
+            self.slug = base
+            suffix = 2
+            while (
+                type(self)
+                .objects.filter(slug=self.slug)
+                .exclude(
+                    pk=self.pk,
+                )
+                .exists()
+            ):
+                self.slug = f"{base}-{suffix}"
+                suffix += 1
+        super().save(*args, **kwargs)

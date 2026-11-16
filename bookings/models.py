@@ -21,7 +21,41 @@ class ServiceUser(models.Model):
         return self.name
 
 
+class BookingQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(status="active")
+
+    def cancelled(self):
+        return self.filter(status="cancelled")
+
+    def completed(self):
+        return self.filter(status="completed")
+
+    def with_related(self):
+        return self.select_related("user", "equipment")
+
+    def overlapping(self, start, end):
+        return self.active().filter(start__lt=end, end__gt=start)
+
+    def on_date(self, day):
+        from datetime import datetime, time, timedelta
+        from django.utils import timezone
+
+        start = timezone.make_aware(datetime.combine(day, time.min))
+        return self.filter(start__lt=start + timedelta(days=1), end__gt=start)
+
+
 class Booking(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Подтверждено"
+        CANCELLED = "cancelled", "Отменено"
+        COMPLETED = "completed", "Завершено"
+
+    status = models.CharField(
+        "Статус", max_length=10, choices=Status.choices, default=Status.ACTIVE
+    )
+    objects = BookingQuerySet.as_manager()
+
     user = models.ForeignKey(
         ServiceUser,
         on_delete=models.PROTECT,
@@ -36,7 +70,6 @@ class Booking(models.Model):
     )
     start = models.DateTimeField("Начало")
     end = models.DateTimeField("Окончание")
-    is_cancelled = models.BooleanField("Отменено", default=False)
     hourly_rate = models.DecimalField(
         "Сохранённый тариф",
         max_digits=10,
@@ -64,6 +97,15 @@ class Booking(models.Model):
         return f"Бронь №{self.pk}: {self.equipment}"
 
     @property
+    def is_cancelled(self):
+        return self.status == self.Status.CANCELLED
+
+    def cancel(self):
+        if self.status == self.Status.ACTIVE:
+            self.status = self.Status.CANCELLED
+            self.save(update_fields=["status"])
+
+    @property
     def cost(self):
         hours = ceil((self.end - self.start).total_seconds() / 3600)
         return self.hourly_rate * max(hours, 0)
@@ -78,10 +120,29 @@ class Booking(models.Model):
 
     def clean(self):
         super().clean()
-        if self.start and self.end and self.end <= self.start:
+        if not self.start or not self.end:
+            return
+        if self.end <= self.start:
             raise ValidationError(
                 {"end": "Конец периода должен быть позже начала."}
             )
+        if self.status != self.Status.ACTIVE:
+            return
+        if self.equipment_id and not self.equipment.is_working:
+            raise ValidationError({"equipment": "Оборудование неисправно."})
+        if self.user_id and not self.user.is_active:
+            raise ValidationError({"user": "Пользователь неактивен."})
+        if (
+            self.equipment_id
+            and Booking.objects.overlapping(
+                self.start,
+                self.end,
+            )
+            .filter(equipment_id=self.equipment_id)
+            .exclude(pk=self.pk)
+            .exists()
+        ):
+            raise ValidationError("Оборудование занято на выбранный период.")
 
     def get_absolute_url(self):
         return reverse("bookings:detail", args=[self.pk])

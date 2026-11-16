@@ -4,6 +4,16 @@
 <h1 class="mb-3">Бронирования</h1>
 <p><a href="{% url 'bookings:list' %}">Все</a> · <a href="{% url 'bookings:list' %}?status=active">Подтвержденные</a></p>
 {% if active_only %}<p>Показаны только подтвержденные бронирования.</p>{% endif %}
+<form method="get" class="mb-3">
+<label>Поиск <input name="q" value="{{ request.GET.q }}"></label>
+<label>Дата <input name="date" type="date" value="{{ request.GET.date }}"></label>
+<label>ID оборудования <input name="equipment" value="{{ request.GET.equipment }}"></label>
+<label>ID пользователя <input name="user" value="{{ request.GET.user }}"></label>
+<label>Статус <select name="status"><option value="">Все</option><option value="active">Подтверждено</option></select></label>
+<label>Сортировка <select name="sort"><option value="-date">Сначала новые</option><option value="date">Сначала старые</option><option value="equipment">По оборудованию</option><option value="user">По пользователю</option></select></label>
+<button class="btn btn-primary">Применить</button>
+</form>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
 <ul class="list-group">
     {% for booking in bookings %}
     <li class="list-group-item d-flex justify-content-between">

@@ -15,7 +15,7 @@
     {% include "includes/navigation.html" %}
     <main class="container main-content">{% block content %}{% endblock %}</main>
     <footer class="site-footer">
-        <div class="container">Сервис бронирования оборудования</div>
+        <div class="container">Сервис бронирования оборудования · Позиций в каталоге: {{ service_equipment_count }}</div>
     </footer>
     <script src="{% static 'homepage/main.js' %}" defer></script>
 </body>

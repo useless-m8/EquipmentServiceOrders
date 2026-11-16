@@ -183,7 +183,7 @@ class EquipmentPagesTests(TestCase):
     def test_cancelled_booking_does_not_block_equipment(self) -> None:
         with get_connection(self.database) as conn:
             conn.execute("UPDATE bookings SET is_cancelled = 1 WHERE id = 1")
-            ORMBooking.objects.filter(pk=1).update(is_cancelled=True)
+            ORMBooking.objects.filter(pk=1).update(status="cancelled")
             conn.commit()
         response = self.client.get(
             reverse("equipment:available"),

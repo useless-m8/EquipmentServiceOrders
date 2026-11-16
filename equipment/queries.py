@@ -9,7 +9,7 @@ from equipment.models import Equipment
 def available_equipment(start, end):
     occupied = Booking.objects.filter(
         equipment_id=OuterRef("pk"),
-        is_cancelled=False,
+        status="active",
         start__lt=end,
         end__gt=start,
     )
@@ -26,7 +26,7 @@ def equipment_statistics():
     return Equipment.objects.annotate(
         bookings_count=Count(
             "bookings",
-            filter=Q(bookings__is_cancelled=False),
+            filter=Q(bookings__status="active"),
         )
     ).order_by("-bookings_count", "pk")
 
@@ -36,7 +36,7 @@ def user_statistics():
         ServiceUser.objects.annotate(
             bookings_count=Count(
                 "bookings",
-                filter=Q(bookings__is_cancelled=False),
+                filter=Q(bookings__status="active"),
             )
         )
         .values("id", "name", "bookings_count")

@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -43,6 +44,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "homepage.context_processors.service_summary",
             ],
         },
     },
@@ -50,9 +52,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
-DATABASE_ENGINE = os.getenv(
-    "DATABASE_ENGINE", "django.db.backends.sqlite3"
-)
+DATABASE_ENGINE = os.getenv("DATABASE_ENGINE", "django.db.backends.sqlite3")
 if DATABASE_ENGINE == "django.db.backends.sqlite3":
     DATABASES = {
         "default": {
@@ -81,3 +81,14 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 SERVICE_DATABASE_FILE = BASE_DIR / "data" / "equipment.sqlite3"
+
+# SQL toolbar is opt-in for local development; never enabled in tests.
+if (
+    DEBUG
+    and os.getenv("ENABLE_DEBUG_TOOLBAR") == "1"
+    and "test" not in sys.argv
+    and "PYTEST_VERSION" not in os.environ
+):
+    INSTALLED_APPS += ["debug_toolbar"]
+    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
+    INTERNAL_IPS = ["127.0.0.1"]
