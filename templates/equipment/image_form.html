@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p>PNG, JPEG или WebP, не более 5 МБ.</p>
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+{% include "includes/form_fields.html" %}
+<button class="btn btn-primary">Сохранить изображение</button>
+</form>
+{% endblock %}

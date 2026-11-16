@@ -3,6 +3,8 @@ from datetime import datetime, time, timedelta
 from django import forms
 from django.utils import timezone
 
+from equipment.models import Equipment
+
 
 class AvailabilityForm(forms.Form):
     date = forms.DateField(required=False)
@@ -31,3 +33,17 @@ class AvailabilityForm(forms.Form):
                 "Конец периода должен быть позже начала."
             )
         return data
+
+
+class EquipmentImageForm(forms.ModelForm):
+    class Meta:
+        model = Equipment
+        fields = ("image",)
+        widgets = {
+            "image": forms.ClearableFileInput(
+                attrs={
+                    "class": "form-control",
+                    "accept": "image/png,image/jpeg,image/webp",
+                },
+            )
+        }

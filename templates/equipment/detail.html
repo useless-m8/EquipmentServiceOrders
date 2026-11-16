@@ -5,6 +5,9 @@
 <div class="card">
     <div class="card-body">
         <h1>{{ item.name }}</h1>
+        {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" style="max-width:100%;max-height:360px">{% endif %}
+        {% if request.user.is_staff %}<p><a href="{% url 'equipment:image' item.pk %}">Изменить изображение</a></p>{% endif %}
+        <p><a href="{% url 'bookings:create' %}">Создать бронирование</a></p>
         <p>Тариф: {{ item.hourly_rate|floatformat:"2u" }} руб./час</p>
         <p>Состояние: {% if item.is_working %}исправно{% else %}на ремонте{% endif %}</p>
         <h2 class="h5 mt-4">Проверить свободное время</h2>

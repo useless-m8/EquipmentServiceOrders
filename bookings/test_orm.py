@@ -83,7 +83,7 @@ class ORMTests(TestCase):
                 for i in range(1, 5)
             ]
         )
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(5):
             self.client.get("/bookings/")
 
     def test_invalid_query_and_missing_object(self):

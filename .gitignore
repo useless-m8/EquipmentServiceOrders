@@ -17,3 +17,5 @@ htmlcov/
 data/service.json
 data/*.tmp
 .idea/
+
+media/

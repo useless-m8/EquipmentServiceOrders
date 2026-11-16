@@ -1,13 +1,25 @@
 from decimal import Decimal
 
 from django.core.validators import MinValueValidator
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
 from unidecode import unidecode
 
+from equipment.validators import image_size
+
 
 class Equipment(models.Model):
+    image = models.ImageField(
+        "Изображение",
+        upload_to="equipment/%Y/%m/",
+        blank=True,
+        validators=[
+            image_size,
+            FileExtensionValidator(["jpg", "jpeg", "png", "webp"]),
+        ],
+    )
     slug = models.SlugField("Адрес", max_length=220, unique=True, blank=True)
     is_premium = models.GeneratedField(
         expression=models.Case(

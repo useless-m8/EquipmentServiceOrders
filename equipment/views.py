@@ -2,7 +2,10 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_http_methods
+from equipment.forms import EquipmentImageForm
 from django.utils import timezone
 
 from core.models import Period
@@ -141,3 +144,25 @@ def local_datetime(value):
     if timezone.is_aware(parsed):
         parsed = timezone.localtime(parsed).replace(tzinfo=None)
     return parsed
+
+
+@staff_member_required
+@require_http_methods(["GET", "POST"])
+def equipment_image(request, equipment_id):
+    item = get_object_or_404(Equipment, pk=equipment_id)
+    form = EquipmentImageForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES if request.method == "POST" else None,
+        instance=item,
+    )
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect(item)
+    return render(
+        request,
+        "equipment/image_form.html",
+        {
+            "title": f"Изображение — {item.name}",
+            "form": form,
+        },
+    )

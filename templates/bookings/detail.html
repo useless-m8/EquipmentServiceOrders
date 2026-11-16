@@ -10,6 +10,12 @@
         <p>Период: {{ period }}</p>
         <p>Стоимость: {{ cost|floatformat:"2u" }} руб.</p>
         <p>Статус: {% include "bookings/includes/status.html" with booking=booking only %}</p>
+        {% if booking.status == 'active' %}
+        <a class="btn btn-primary" href="{% url 'bookings:edit' booking.pk %}">Редактировать</a>
+        <form method="post" action="{% url 'bookings:cancel' booking.pk %}" class="mt-3">
+            {% csrf_token %}<button class="btn btn-outline-danger">Отменить бронирование</button>
+        </form>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

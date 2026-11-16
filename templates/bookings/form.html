@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card card-body">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+</form>
+<a href="{% url 'bookings:list' %}">Вернуться к бронированиям</a>
+{% endblock %}
