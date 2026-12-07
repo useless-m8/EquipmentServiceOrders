@@ -4,9 +4,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from config.local_secret import development_secret
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
-SECRET_KEY = "local-development-key-change-before-deployment"
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or development_secret(BASE_DIR)
 DEBUG = True
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "testserver"]
 
@@ -18,6 +20,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "homepage",
+    "users",
     "equipment",
     "bookings",
 ]
@@ -45,6 +48,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "homepage.context_processors.service_summary",
+                "users.context_processors.navigation_context",
             ],
         },
     },
@@ -57,7 +61,7 @@ if DATABASE_ENGINE == "django.db.backends.sqlite3":
     DATABASES = {
         "default": {
             "ENGINE": DATABASE_ENGINE,
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": os.getenv("DJANGO_DATABASE_FILE", BASE_DIR / "db.sqlite3"),
         }
     }
 else:
@@ -90,8 +94,30 @@ if (
     and "PYTEST_VERSION" not in os.environ
 ):
     INSTALLED_APPS += ["debug_toolbar"]
-    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
+    MIDDLEWARE.insert(
+        0, "debug_toolbar.middleware.DebugToolbarMiddleware"
+    )
     INTERNAL_IPS = ["127.0.0.1"]
 
 MEDIA_ROOT = BASE_DIR / "media"
 MEDIA_URL = "/media/"
+
+
+AUTH_USER_MODEL = "users.User"
+LOGIN_URL = "users:login"
+LOGIN_REDIRECT_URL = "bookings:list"
+LOGOUT_REDIRECT_URL = "homepage:index"
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation."
+             "UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation."
+             "MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation."
+             "CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation."
+             "NumericPasswordValidator"},
+]
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / "sent_emails"
+DEFAULT_FROM_EMAIL = "noreply@technoprokat.local"
+PASSWORD_RESET_TIMEOUT = 3600

@@ -1,3 +1,4 @@
+from bookings.test_helpers import login_service_user
 from datetime import timedelta
 from io import BytesIO
 from pathlib import Path
@@ -33,9 +34,12 @@ class BookingFormsTests(TestCase):
             ),
         }
 
+        self.account = login_service_user(self.client, self.user)
+
     def create_booking(self, **kwargs):
         return Booking.objects.create(
             user=self.user,
+            owner=self.account,
             equipment=self.item,
             start=self.start,
             end=self.start + timedelta(hours=2),
@@ -102,6 +106,7 @@ class BookingFormsTests(TestCase):
         other = Equipment.objects.create(name="Камера", hourly_rate=500)
         Booking.objects.create(
             user=self.user,
+            owner=self.account,
             equipment=other,
             start=self.start,
             end=booking.end,
@@ -154,6 +159,7 @@ class BookingFormsTests(TestCase):
     def test_csrf_enforced_for_all_mutations(self):
         booking = self.create_booking()
         client = Client(enforce_csrf_checks=True)
+        client.force_login(self.account)
         for url in (
             "/bookings/create/",
             f"/bookings/{booking.pk}/edit/",

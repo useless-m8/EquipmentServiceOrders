@@ -31,12 +31,14 @@ class ServiceUserAdmin(admin.ModelAdmin):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ("id", "user", "equipment", "start", "end", "status")
+    list_display = (
+        "id", "owner", "user", "equipment", "start", "end", "status"
+    )
     list_filter = ("status", "equipment", "start")
     search_fields = ("user__name", "user__email", "equipment__name")
     ordering = ("-start", "pk")
     list_select_related = ("user", "equipment")
-    autocomplete_fields = ("user", "equipment")
+    autocomplete_fields = ("owner", "user", "equipment")
     date_hierarchy = "start"
 
 

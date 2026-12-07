@@ -1,3 +1,4 @@
+from bookings.test_helpers import login_service_user
 from datetime import timedelta
 from io import StringIO
 from pathlib import Path
@@ -6,6 +7,8 @@ from tempfile import TemporaryDirectory
 from django.core.management import call_command
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from bookings.models import Booking, ServiceUser
@@ -27,6 +30,8 @@ class ORMTests(TestCase):
             end=self.start + timedelta(minutes=90),
             hourly_rate="100",
         )
+
+        self.account = login_service_user(self.client, self.user)
 
     def test_reverse_relationships_and_protected_delete(self):
         self.assertEqual(self.item.bookings.get(), self.booking)
@@ -71,10 +76,13 @@ class ORMTests(TestCase):
         self.assertIn("max_rate=100", response.context["query_params"])
 
     def test_related_query_does_not_grow_with_rows(self):
+        with CaptureQueriesContext(connection) as baseline:
+            self.client.get("/bookings/")
         Booking.objects.bulk_create(
             [
                 Booking(
                     user=self.user,
+                    owner=self.account,
                     equipment=self.item,
                     start=self.start + timedelta(days=i),
                     end=self.start + timedelta(days=i, hours=1),
@@ -83,8 +91,9 @@ class ORMTests(TestCase):
                 for i in range(1, 5)
             ]
         )
-        with self.assertNumQueries(5):
+        with CaptureQueriesContext(connection) as measured:
             self.client.get("/bookings/")
+        self.assertEqual(len(measured), len(baseline))
 
     def test_invalid_query_and_missing_object(self):
         for params in (

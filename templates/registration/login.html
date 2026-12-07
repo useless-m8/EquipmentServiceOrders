@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Вход</h1>
+<form method="post">
+{% csrf_token %}
+{% include "includes/form_fields.html" %}
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn btn-primary">Войти</button>
+</form>
+<a href="{% url 'users:password_reset' %}">Забыли пароль?</a>
+{% endblock %}

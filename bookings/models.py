@@ -1,6 +1,7 @@
 from decimal import Decimal
 from math import ceil
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
@@ -8,6 +9,11 @@ from django.urls import reverse
 
 
 class ServiceUser(models.Model):
+    account = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        null=True, blank=True, related_name="service_profile",
+        verbose_name="Учётная запись",
+    )
     name = models.CharField("Имя", max_length=150)
     email = models.EmailField("Электронная почта")
     is_active = models.BooleanField("Активен", default=True)
@@ -46,6 +52,12 @@ class BookingQuerySet(models.QuerySet):
 
 
 class Booking(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        null=True, blank=True, related_name="owned_bookings",
+        verbose_name="Владелец учётной записи",
+    )
+
     class Status(models.TextChoices):
         ACTIVE = "active", "Подтверждено"
         CANCELLED = "cancelled", "Отменено"
@@ -79,6 +91,7 @@ class Booking(models.Model):
 
     class Meta:
         ordering = ["-start", "-pk"]
+        permissions = [("cancel_booking", "Может отменять любые бронирования")]
         verbose_name = "бронирование"
         verbose_name_plural = "бронирования"
         constraints = [

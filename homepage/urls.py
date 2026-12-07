@@ -4,4 +4,4 @@ from homepage import views
 
 app_name = "homepage"
 
-urlpatterns = [path("", views.index, name="index")]
+urlpatterns = [path("", views.HomeView.as_view(), name="index")]

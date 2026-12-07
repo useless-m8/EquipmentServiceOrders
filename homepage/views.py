@@ -1,11 +1,12 @@
+from django.views.generic import TemplateView
+from core.web import DataMixin
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
 
 
-def index(request: HttpRequest) -> HttpResponse:
-    return render(request, "homepage/index.html", {
-        "title": "Бронирование оборудования",
-    })
+class HomeView(DataMixin, TemplateView):
+    template_name = "homepage/index.html"
+    title_page = "Бронирование оборудования"
 
 
 def page_not_found(

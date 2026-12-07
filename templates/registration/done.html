@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1><p>{{ notice }}</p>
+<a href="{% url 'users:login' %}">Войти в систему</a>
+{% endblock %}

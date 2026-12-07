@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if request.resolver_match.url_name == 'profile' %}
+<p>Логин: {{ request.user.username }}</p>
+{% endif %}
+{% if validlink == False %}
+<p>Ссылка недействительна или срок её действия истёк.</p>
+<a href="{% url 'users:password_reset' %}">Запросить новую ссылку</a>
+{% else %}
+<form method="post">
+{% csrf_token %}
+{% include "includes/form_fields.html" %}
+<button class="btn btn-primary">Сохранить</button>
+</form>
+{% endif %}
+{% endblock %}

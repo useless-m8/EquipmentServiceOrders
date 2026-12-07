@@ -31,11 +31,6 @@ class BookingFilterForm(StyledForm, forms.Form):
         queryset=Equipment.objects.all(),
         required=False,
     )
-    user = forms.ModelChoiceField(
-        label="Пользователь",
-        queryset=ServiceUser.objects.all(),
-        required=False,
-    )
     status = forms.ChoiceField(
         label="Статус",
         choices=[("", "Все")] + Booking.Status.choices,
@@ -48,7 +43,6 @@ class BookingFilterForm(StyledForm, forms.Form):
             ("-date", "Сначала новые"),
             ("date", "Сначала старые"),
             ("equipment", "По оборудованию"),
-            ("user", "По пользователю"),
         ],
     )
 
@@ -87,12 +81,20 @@ class BookingForm(StyledForm, forms.ModelForm):
         }
 
     def __init__(self, *args, **kwargs):
+        account = kwargs.pop("account", None)
         super().__init__(*args, **kwargs)
+        if account is not None:
+            from users.services import service_user_for
+
+            self.instance.user = service_user_for(account)
+            self.instance.owner = account
+            self.fields.pop("user")
         self.original_equipment_id = self.instance.equipment_id
         self.original_start = self.instance.start
-        self.fields["user"].queryset = ServiceUser.objects.filter(
-            is_active=True
-        )
+        if "user" in self.fields:
+            self.fields["user"].queryset = ServiceUser.objects.filter(
+                is_active=True
+            )
         self.fields["equipment"].queryset = Equipment.objects.filter(
             is_working=True
         )

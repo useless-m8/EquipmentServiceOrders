@@ -1,14 +1,36 @@
-    <nav class="site-nav">
-        <div class="container nav-inner">
-            <a class="brand" href="{% url 'homepage:index' %}">
-                <span class="brand-mark">Э</span><span>Технопрокат</span>
-            </a>
-            <div class="nav-links">
-                <a class="nav-link" href="{% url 'homepage:index' %}">Главная</a>
-                <a class="nav-link" href="{% url 'equipment:list' %}">Оборудование</a>
-                <a class="nav-link" href="{% url 'bookings:list' %}">Бронирования</a>
-                <a class="nav-link" href="{% url 'equipment:available' %}">Свободная техника</a>
-                <a class="nav-link" href="{% url 'bookings:statistics' %}">Статистика</a>
-            </div>
+<nav class="site-nav" aria-label="Основная навигация">
+    <div class="container nav-inner">
+        <a class="brand" href="{% url 'homepage:index' %}">
+            <span class="brand-mark" aria-hidden="true">Э</span><span>Технопрокат</span>
+        </a>
+        <div class="nav-links">
+            <a class="nav-link" href="{% url 'homepage:index' %}">Главная</a>
+            <a class="nav-link" href="{% url 'equipment:list' %}">Оборудование</a>
+            <a class="nav-link" href="{% url 'bookings:list' %}">Бронирования</a>
+            <a class="nav-link" href="{% url 'equipment:available' %}">Свободная техника</a>
+            <a class="nav-link" href="{% url 'bookings:statistics' %}">Статистика</a>
         </div>
-    </nav>
+        <div class="nav-account">
+            {% if user.is_authenticated %}
+            <details class="account-menu">
+                <summary class="account-toggle">
+                    <span class="account-avatar" aria-hidden="true">{{ user.name|first|upper }}</span>
+                    <span class="account-name">{{ user.name }}</span>
+                    <span class="account-chevron" aria-hidden="true"></span>
+                </summary>
+                <div class="account-panel">
+                    {% if is_manager %}<span class="account-role">Менеджер</span>{% endif %}
+                    <a class="account-action" href="{% url 'users:profile' %}">Мой профиль</a>
+                    <a class="account-action" href="{% url 'users:password_change' %}">Сменить пароль</a>
+                    <form class="account-logout" method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}<button class="account-action" type="submit">Выйти из аккаунта</button>
+                    </form>
+                </div>
+            </details>
+            {% else %}
+            <a class="auth-link" href="{% url 'users:login' %}">Войти</a>
+            <a class="auth-register" href="{% url 'users:register' %}">Регистрация</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

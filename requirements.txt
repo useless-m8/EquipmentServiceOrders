@@ -7,3 +7,5 @@ python-dotenv>=1.0,<2
 django-debug-toolbar==6.3.0
 Unidecode==1.4.0
 Pillow==12.3.0
+
+pytest-django==4.14.0

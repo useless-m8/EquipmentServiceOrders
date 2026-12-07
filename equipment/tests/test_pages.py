@@ -1,3 +1,4 @@
+from bookings.test_helpers import login_service_user
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -37,6 +38,10 @@ class EquipmentPagesTests(TestCase):
         )
         import_data(self.data_file, self.database)
         call_command("import_legacy", database=self.database, verbosity=0)
+
+        self.account = login_service_user(
+            self.client, ServiceUser.objects.get(pk=self.user.id)
+        )
 
     def test_main_pages(self) -> None:
         for name in ("homepage:index", "equipment:list", "bookings:list"):
